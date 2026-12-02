@@ -39,6 +39,8 @@ CONTRIBUTING.md
 | `/login`, `/register` | Público |
 | `/ats` | Requiere sesión |
 
+> **Estado actual en producción:** solo está activo el generador de CV (`/`), público y sin cuenta. Cualquier otra URL redirige a `/`. El routing completo (ATS, login, pagos) se conserva en `frontend/src/AppFull.tsx` pero no se importa. Para reactivarlo: importar `AppFull` en `main.tsx` en lugar de `App` y volver a poner `<AccountMenu />` en el header de `CVGenerator/CVBuilder.tsx`.
+
 ## Puesta en marcha
 
 Requisitos: Node 18+ y un proyecto de Supabase.
