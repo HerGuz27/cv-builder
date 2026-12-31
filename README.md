@@ -2,6 +2,8 @@
 
 Generador de CV web, público y sin registro: [nexocv.app](https://nexocv.app)
 
+[![Editor de Nexocv con la vista previa del PDF](docs/screenshot.png)](https://nexocv.app)
+
 - Editor con vista previa en vivo (es el mismo PDF que se descarga).
 - 2 plantillas: **Harvard**, optimizada para ATS, y **Moderno Azul**, con foto.
 - Descarga en PDF.
@@ -63,4 +65,6 @@ El analizador ATS, el historial de postulaciones, el login y los pagos siguen en
 
 ## Licencia
 
-Pendiente de definir.
+© 2026 Hernán Gutiérrez. Todos los derechos reservados.
+
+El código es público como parte de mi portfolio. No se concede licencia para usarlo, modificarlo ni distribuirlo sin permiso por escrito, más allá de lo que permiten los [términos de GitHub](https://docs.github.com/es/site-policy/github-terms/github-terms-of-service) (verlo y hacer fork dentro de la plataforma).
