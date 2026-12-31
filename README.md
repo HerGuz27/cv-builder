@@ -1,72 +1,65 @@
 # Nexocv
 
-Herramienta web para armar un CV y medir cuánto encaja con una oferta de trabajo.
+Generador de CV web, público y sin registro: [nexocv.app](https://nexocv.app)
 
-- **Generador de CV (público, sin registro):** editor con vista previa en vivo, 2 plantillas (Harvard, optimizada para ATS, y Moderno Azul con foto) y descarga en PDF. El borrador se autoguarda en el navegador.
-- **Analizador ATS (requiere cuenta):** subís tu CV en PDF, pegás el aviso y una IA devuelve el porcentaje de match, fortalezas, brechas y recomendaciones. Plan gratuito: 3 análisis por mes.
-- **Historial de postulaciones (requiere cuenta):** guardás cada análisis con empresa, link, estado (postulado / entrevista / rechazado / oferta) y notas.
+- Editor con vista previa en vivo (es el mismo PDF que se descarga).
+- 2 plantillas: **Harvard**, optimizada para ATS, y **Moderno Azul**, con foto.
+- Descarga en PDF.
+- El borrador se autoguarda en el navegador y se pueden archivar hasta 10 copias. El CV no se envía a ningún servidor.
+- Contador global de CVs descargados (guarda solo un número).
+
+Hay una sola ruta, `/`. Cualquier otra URL redirige ahí.
 
 ## Stack
 
 | Capa | Tecnología |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, MUI (iconos) |
-| PDF | `@react-pdf/renderer` (generación), `pdfjs-dist` (lectura del CV subido) |
-| Backend | Supabase: Auth (email + Google, PKCE), Postgres con RLS, Edge Functions |
-| IA | Claude (Anthropic), llamado **solo desde una Edge Function** |
+| PDF | `@react-pdf/renderer` (generación), `pdfjs-dist` (vista previa) |
+| Backend | Supabase, solo para el contador |
 | Deploy | Cloudflare Workers (static assets) vía GitHub Actions |
 
 ## Estructura
 
 ```
-frontend/
-  src/
-    pages/        # CVBuilder (/), ATS (/ats), Login, Register
-    components/   # editores del CV, plantillas, ATSForm, MatchHistory, auth
-    services/     # supabase, claude (llama a la Edge Function), quota, storage, pdf
-    hooks/        # useCVPdf (render con debounce), useCVStorage (localStorage)
-    context/      # AuthContext
-supabase/
-  migrations/     # (pendiente de versionar, ver "Backend")
-CONTRIBUTING.md
+frontend/src/
+  App.tsx        # la única ruta
+  pages/         # CVBuilder
+  components/    # CVGenerator (editor y preview), CVTemplates (PDF)
+  hooks/         # useCVPdf (genera el PDF), useCVStorage (localStorage)
+  services/      # cvStats (contador), pdf (pdf.js), supabase
+  data/          # CV vacío y de ejemplo
+  types/, utils/
 ```
-
-## Rutas
-
-| Ruta | Acceso |
-|---|---|
-| `/`, `/cv-builder` | Público |
-| `/login`, `/register` | Público |
-| `/ats` | Requiere sesión |
-
-> **Estado actual en producción:** solo está activo el generador de CV (`/`), público y sin cuenta. Cualquier otra URL redirige a `/`. El routing completo (ATS, login, pagos) se conserva en `frontend/src/AppFull.tsx` pero no se importa. Para reactivarlo: importar `AppFull` en `main.tsx` en lugar de `App` y volver a poner `<AccountMenu />` en el header de `CVGenerator/CVBuilder.tsx`.
 
 ## Puesta en marcha
 
-Requisitos: Node 18+ y un proyecto de Supabase.
+Requisitos: Node 20 o superior.
 
 ```bash
 cd frontend
-cp .env.example .env.local   # completá URL y anon key de tu proyecto
 npm install
 npm run dev
 ```
 
-Variables (`frontend/.env.local`):
+El generador funciona sin configurar nada. Para ver el contador, copiá `.env.example` a `.env.local` y completá:
 
 ```
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_ANON_KEY=tu-anon-key
 ```
 
-Sin estas variables el generador de CV funciona igual; solo fallan login, análisis e historial.
+El contador usa la tabla `cv_stats` (fila `id = 1`, columna `total`) y la función `increment_cv_count`. El SQL todavía no está versionado en el repo.
 
-Scripts: `npm run dev`, `npm run build`, `npm run preview`.
+Scripts: `dev`, `build`, `preview`, `type-check`, `lint`, `test`, `test:run`, `test:coverage`.
 
+## Deploy
 
-## Estado
+Cada push a `main` corre el CI (tipos, lint, tests, build y búsqueda de secretos). Si pasa, se despliega a Cloudflare, se comprueba que `nexocv.app` responda y, si no, se hace rollback.
 
-MVP en desarrollo. CI (typecheck, lint, tests, build) y deploy automático a Cloudflare al mergear a `main`.
+## Código sin publicar
+
+El analizador ATS, el historial de postulaciones, el login y los pagos siguen en el repo pero no entran en el build. Su punto de entrada es `frontend/src/AppFull.tsx`. Para reactivarlos, importarlo en `main.tsx` en lugar de `App` y volver a poner `<AccountMenu />` en el header de `CVGenerator/CVBuilder.tsx`. Necesitan además su backend en Supabase (Auth, tablas y Edge Functions), que no está en este repo.
 
 ## Licencia
 

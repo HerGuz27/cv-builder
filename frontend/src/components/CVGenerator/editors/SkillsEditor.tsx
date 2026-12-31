@@ -8,17 +8,28 @@ interface SkillsEditorProps {
 }
 
 export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) => {
-  const [expandedCategory, setExpandedCategory] = useState<string | null>(
-    Object.keys(skills)[0] || null
-  );
+  // Por posición y no por nombre: el nombre cambia mientras se escribe.
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
+  // Nombre tipeado que no se puede aplicar porque ya lo usa otra categoría.
+  const [rejectedName, setRejectedName] = useState<string | null>(null);
+
+  const toggleCategory = (index: number) => {
+    setRejectedName(null);
+    setExpandedIndex(expandedIndex === index ? null : index);
+  };
 
   const handleUpdateCategory = (oldCategory: string, newCategory: string) => {
-    const updated = { ...skills };
-    if (oldCategory !== newCategory) {
-      updated[newCategory] = updated[oldCategory];
-      delete updated[oldCategory];
+    if (newCategory !== oldCategory && newCategory in skills) {
+      setRejectedName(newCategory);
+      return;
     }
-    onChange(updated);
+    setRejectedName(null);
+    // Se reconstruye el objeto para que la categoría no cambie de lugar.
+    onChange(
+      Object.fromEntries(
+        Object.entries(skills).map(([name, list]) => [name === oldCategory ? newCategory : name, list])
+      )
+    );
   };
 
   const handleAddSkill = (category: string) => {
@@ -30,9 +41,10 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
   };
 
   const handleUpdateSkill = (category: string, index: number, value: string) => {
-    const updated = { ...skills };
-    updated[category][index] = value;
-    onChange(updated);
+    onChange({
+      ...skills,
+      [category]: skills[category].map((skill, i) => (i === index ? value : skill)),
+    });
   };
 
   const handleRemoveSkill = (category: string, index: number) => {
@@ -45,24 +57,24 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
     const updated = { ...skills };
     delete updated[category];
     onChange(updated);
+    setRejectedName(null);
+    setExpandedIndex(null);
   };
 
   const handleAddCategory = () => {
-    const newCategory = "Nueva Categoría";
-    const updated = { ...skills };
-    updated[newCategory] = [""];
-    onChange(updated);
-    setExpandedCategory(newCategory);
+    let newCategory = "Nueva Categoría";
+    for (let n = 2; newCategory in skills; n++) newCategory = `Nueva Categoría ${n}`;
+    onChange({ ...skills, [newCategory]: [""] });
+    setRejectedName(null);
+    setExpandedIndex(Object.keys(skills).length);
   };
 
   return (
     <div className="space-y-3">
-      {Object.entries(skills).map(([category, skillList]) => (
-        <div key={category} className={`acc ${expandedCategory === category ? "acc-open" : ""}`}>
+      {Object.entries(skills).map(([category, skillList], categoryIndex) => (
+        <div key={categoryIndex} className={`acc ${expandedIndex === categoryIndex ? "acc-open" : ""}`}>
           <button
-            onClick={() =>
-              setExpandedCategory(expandedCategory === category ? null : category)
-            }
+            onClick={() => toggleCategory(categoryIndex)}
             className="acc-head"
           >
             <p className="acc-title">{category}</p>
@@ -70,7 +82,7 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
               <span className="text-muted text-xs">{skillList.length} skills</span>
               <svg
                 className={`h-5 w-5 text-muted transition-transform ${
-                  expandedCategory === category ? "rotate-180" : ""
+                  expandedIndex === categoryIndex ? "rotate-180" : ""
                 }`}
                 fill="none"
                 stroke="currentColor"
@@ -86,7 +98,7 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
             </div>
           </button>
 
-          {expandedCategory === category && (
+          {expandedIndex === categoryIndex && (
             <div className="acc-body space-y-3">
               <div>
                 <label className="field-label">
@@ -94,10 +106,14 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
                 </label>
                 <input
                   type="text"
-                  value={category}
+                  value={rejectedName ?? category}
                   onChange={(e) => handleUpdateCategory(category, e.target.value)}
+                  onBlur={() => setRejectedName(null)}
                   className="input"
                 />
+                {rejectedName !== null && (
+                  <p className="text-xs text-accent-700 mt-1">Ya existe una categoría con ese nombre.</p>
+                )}
               </div>
 
               <div>

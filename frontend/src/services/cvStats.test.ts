@@ -68,3 +68,11 @@ describe("getTotalCVs", () => {
     expect(await getTotalCVs()).toBeNull();
   });
 });
+
+describe("CV de ejemplo", () => {
+  it("descargado sin tocar no suma al contador", async () => {
+    const { mockCVData } = await import("../data/mockCV");
+    expect(await registerCVCreated(mockCVData)).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

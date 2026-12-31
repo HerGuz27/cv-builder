@@ -1,4 +1,5 @@
 import { CVData } from "../types/cv";
+import { mockCVData } from "../data/mockCV";
 
 /**
  * Contador global de CVs creados.
@@ -83,7 +84,8 @@ export const getTotalCVs = async (): Promise<number | null> => {
 export const registerCVCreated = async (data: CVData): Promise<number | null> => {
   const hash = hashCV(data);
   const counted = readCounted();
-  if (counted.includes(hash)) return null;
+  // El ejemplo descargado sin tocar no es un CV creado.
+  if (counted.includes(hash) || hash === hashCV(mockCVData)) return null;
 
   const supabase = await getClient();
   if (!supabase) return null;
