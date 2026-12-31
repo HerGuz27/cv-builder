@@ -396,8 +396,8 @@ export const ModernBluePDFDoc: React.FC<ModernBluePDFDocProps> = ({ data }) => {
     <Document
       title={`CV - ${personal.nombre}`}
       author={personal.nombre}
-      creator="Job Search Platform"
-      producer="Job Search Platform"
+      creator="Nexocv"
+      producer="Nexocv"
     >
       <Page size="LETTER" style={styles.page} wrap>
         {/* Fondo de la barra lateral: se repite en todas las páginas. */}

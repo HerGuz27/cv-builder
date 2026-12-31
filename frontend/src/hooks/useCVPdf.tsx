@@ -22,83 +22,44 @@ interface UseCVPdfResult {
 
 /**
  * Mantiene un PDF sincronizado con los datos del editor.
- * Usa un debounce, pero si data cambia mientras se está generando,
- * simplemente marca que hay cambios pendientes; el siguiente build
- * arrancará automáticamente cuando el actual termine.
- *
- * Esto evita un loop infinito de resets cuando react-pdf tarda mucho.
+ * Los cambios se agrupan con un debounce y los builds corren de a uno, en
+ * orden: cada uno usa los datos de su propio cambio, y los que quedaron
+ * viejos esperando turno se saltean.
  */
 export function useCVPdf(data: CVData, debounceMs = 500): UseCVPdfResult {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [isBuilding, setIsBuilding] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Tracking para distinguir builds obsoletos.
+  // Número del último cambio pedido.
   const runId = useRef(0);
+  // Cadena de builds: el siguiente arranca cuando termina el anterior.
+  const queue = useRef<Promise<void>>(Promise.resolve());
   // Los datos más recientes, para que buildNow() no dependa del debounce.
   const latest = useRef(data);
   latest.current = data;
-  // Se setea a true si data cambia mientras se está generando.
-  const hasPendingBuild = useRef(false);
-  // Se setea a true mientras hay un build en vuelo.
-  const isGenerating = useRef(false);
 
-  // Efecto principal: inicia builds con debounce.
   useEffect(() => {
-
-    if (isGenerating.current) {
-      // Ya hay un build en vuelo. Marca que hay cambios pendientes
-      // y deja que el build actual sea quien lance el próximo.
-      hasPendingBuild.current = true;
-      return;
-    }
-
     const id = ++runId.current;
     setIsBuilding(true);
-    hasPendingBuild.current = false;
 
-    const timer = setTimeout(async () => {
-      isGenerating.current = true;
-      try {
-        const result = await buildCVPdfBlob(data);
-        if (id !== runId.current) {
-          return;
-        }
-        setBlob(result);
-        setError(null);
-      } catch (err) {
+    const timer = setTimeout(() => {
+      queue.current = queue.current.then(async () => {
         if (id !== runId.current) return;
-        console.error("Error generando el PDF del CV:", err);
-        setError("No se pudo generar el PDF. Revisá los datos del CV.");
-      } finally {
-        isGenerating.current = false;
-        if (id === runId.current) {
-          setIsBuilding(false);
+        try {
+          // Aunque entren cambios mientras tanto, se muestra: el preview
+          // avanza y el build siguiente lo reemplaza.
+          setBlob(await buildCVPdfBlob(data));
+          setError(null);
+        } catch (err) {
+          console.error("Error generando el PDF del CV:", err);
+          if (id === runId.current) {
+            setError("No se pudo generar el PDF. Revisá los datos del CV.");
+          }
+        } finally {
+          if (id === runId.current) setIsBuilding(false);
         }
-        // Si hubo cambios pendientes, lanza otro build.
-        if (hasPendingBuild.current) {
-          hasPendingBuild.current = false;
-          latest.current = data;
-          runId.current++;
-          setIsBuilding(true);
-          // Inicia inmediatamente el próximo build sin debounce.
-          (async () => {
-            isGenerating.current = true;
-            try {
-              const result = await buildCVPdfBlob(latest.current);
-              if (runId.current - 1 === id) {
-                setBlob(result);
-                setError(null);
-              }
-            } catch (err) {
-              console.error("Error en rebuild pendiente:", err);
-            } finally {
-              isGenerating.current = false;
-              setIsBuilding(false);
-            }
-          })();
-        }
-      }
+      });
     }, debounceMs);
 
     return () => {
@@ -106,14 +67,7 @@ export function useCVPdf(data: CVData, debounceMs = 500): UseCVPdfResult {
     };
   }, [data, debounceMs]);
 
-  const buildNow = useCallback(async () => {
-    const result = await buildCVPdfBlob(latest.current);
-    runId.current++;
-    setBlob(result);
-    setError(null);
-    setIsBuilding(false);
-    return result;
-  }, []);
+  const buildNow = useCallback(() => buildCVPdfBlob(latest.current), []);
 
   return { blob, isBuilding, error, buildNow };
 }

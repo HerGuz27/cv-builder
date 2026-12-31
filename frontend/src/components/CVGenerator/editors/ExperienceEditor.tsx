@@ -33,22 +33,25 @@ export const ExperienceEditor: React.FC<ExperienceEditorProps> = ({ experiencia,
     onChange(experiencia.filter((_, i) => i !== index));
   };
 
+  // Sin mutar: los arrays pueden estar compartidos con un CV guardado o el de ejemplo.
   const handleUpdateDescription = (expIndex: number, descIndex: number, value: string) => {
-    const updated = [...experiencia];
-    updated[expIndex].descripcion[descIndex] = value;
-    onChange(updated);
+    handleUpdate(
+      expIndex,
+      "descripcion",
+      experiencia[expIndex].descripcion.map((desc, i) => (i === descIndex ? value : desc))
+    );
   };
 
   const handleAddDescription = (expIndex: number) => {
-    const updated = [...experiencia];
-    updated[expIndex].descripcion.push("");
-    onChange(updated);
+    handleUpdate(expIndex, "descripcion", [...experiencia[expIndex].descripcion, ""]);
   };
 
   const handleRemoveDescription = (expIndex: number, descIndex: number) => {
-    const updated = [...experiencia];
-    updated[expIndex].descripcion.splice(descIndex, 1);
-    onChange(updated);
+    handleUpdate(
+      expIndex,
+      "descripcion",
+      experiencia[expIndex].descripcion.filter((_, i) => i !== descIndex)
+    );
   };
 
   return (

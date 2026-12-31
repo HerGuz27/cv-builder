@@ -110,8 +110,8 @@ export const HarvardPDFDoc: React.FC<HarvardPDFDocProps> = ({ data }) => {
     <Document
       title={`CV - ${personal.nombre}`}
       author={personal.nombre}
-      creator="Job Search Platform"
-      producer="Job Search Platform"
+      creator="Nexocv"
+      producer="Nexocv"
     >
       <Page size="LETTER" style={styles.page} wrap>
         {/* Encabezado */}
