@@ -117,11 +117,11 @@ export default function MatchHistory() {
               </div>
 
               <div className="mb-3 flex items-center gap-2">
-                <label className="field-label !mb-0">Estado</label>
+                <label className="field-label mb-0!">Estado</label>
                 <select
                   value={app.estado}
                   onChange={(e) => handleChangeEstado(app.id, e.target.value as JobApplication["estado"])}
-                  className="input !w-auto"
+                  className="input w-auto!"
                 >
                   {Object.entries(ESTADO_LABEL).map(([value, label]) => (
                     <option key={value} value={value}>
