@@ -16,7 +16,7 @@ Hay una sola ruta, `/`. Cualquier otra URL redirige ahí.
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, MUI (iconos) |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, MUI (iconos) |
 | PDF | `@react-pdf/renderer` (generación), `pdfjs-dist` (vista previa) |
 | Backend | Supabase, solo para el contador |
 | Deploy | Cloudflare Workers (static assets) vía GitHub Actions |
@@ -36,7 +36,7 @@ frontend/src/
 
 ## Puesta en marcha
 
-Requisitos: Node 20 o superior.
+Requisitos: Node 22.22.2 o superior.
 
 ```bash
 cd frontend

@@ -56,7 +56,7 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({ data, on
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="field-label !mb-0">Foto de perfil</p>
+          <p className="field-label mb-0!">Foto de perfil</p>
           <p className="text-xs text-muted mt-0.5">
             {usaFoto
               ? "Se recorta en cuadrado y se muestra en un círculo. JPG o PNG."

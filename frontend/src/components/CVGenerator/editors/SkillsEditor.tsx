@@ -118,10 +118,10 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({ skills, onChange }) 
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="field-label !mb-0">Skills</label>
+                  <label className="field-label mb-0!">Skills</label>
                   <button
                     onClick={() => handleAddSkill(category)}
-                    className="btn btn-ghost !min-h-0 !py-1 text-sm"
+                    className="btn btn-ghost min-h-0! py-1! text-sm"
                   >
                     + Agregar
                   </button>

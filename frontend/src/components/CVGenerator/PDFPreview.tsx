@@ -72,7 +72,7 @@ export const PDFPreview: React.FC<PDFPreviewProps> = ({ blob, isBuilding, error,
           const context = canvas.getContext("2d");
           if (!context) continue;
 
-          await page.render({ canvasContext: context, viewport }).promise;
+          await page.render({ canvas, canvasContext: context, viewport }).promise;
           page.cleanup();
           if (cancelled) return;
 
@@ -97,7 +97,7 @@ export const PDFPreview: React.FC<PDFPreviewProps> = ({ blob, isBuilding, error,
 
     return () => {
       cancelled = true;
-      doc?.destroy();
+      doc?.loadingTask.destroy();
     };
   }, [blob, width]);
 
